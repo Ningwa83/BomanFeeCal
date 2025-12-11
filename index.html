@@ -1,0 +1,123 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boman Charging Fee</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        input[type="time"] {
+            margin: 10px 0;
+            padding: 10px;
+            width: 100%;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9ffe9;
+            border: 1px solid #4CAF50;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Boman Charging Fee</h1>
+        <label for="entryTime">Entry Time:</label>
+        <input type="time" id="entryTime" required>
+        
+        <label for="exitTime">Exit Time:</label>
+        <input type="time" id="exitTime" required>
+        
+        <button onclick="calculateFee()">Calculate</button>
+
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        function calculateFee() {
+            const entryTime = document.getElementById("entryTime").value;
+            const exitTime = document.getElementById("exitTime").value;
+
+            if (!entryTime || !exitTime) {
+                alert("Please enter both entry and exit times.");
+                return;
+            }
+
+            const entryDate = new Date();
+            const exitDate = new Date();
+
+            const [entryHours, entryMinutes] = entryTime.split(':');
+            const [exitHours, exitMinutes] = exitTime.split(':');
+
+            entryDate.setHours(entryHours, entryMinutes);
+            exitDate.setHours(exitHours, exitMinutes);
+
+            const totalMinutes = (exitDate - entryDate) / (1000 * 60);
+            const totalHours = Math.floor(totalMinutes / 60);
+            const minutesRemainder = totalMinutes % 60;
+
+            if (totalHours + (minutesRemainder > 0 ? 1 : 0) > 4) {
+                alert("Total charging hours exceeded limit. Maximum hours allowed 4.");
+                return;
+            }
+
+            const totalCharge = calculateCharge(totalHours, minutesRemainder);
+            const resultDiv = document.getElementById("result");
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = `Total Hours: ${totalHours + (minutesRemainder > 0 ? 1 : 0)}<br> Total Amount: $${totalCharge.toFixed(2)}`;
+        }
+
+        function calculateCharge(hours, minutes) {
+            let charge = 0;
+            if (hours > 0) {
+                if (hours >= 1) charge += 25; // First hour
+                if (hours >= 2) charge += 25; // Second hour
+                if (hours >= 3) charge += 50; // Third hour
+                if (hours >= 4) charge += 50; // Fourth hour
+            }
+            if (minutes > 0) {
+                hours += 1;
+                if (hours === 1) charge = 25; // First hour
+                else if (hours === 2) charge += 25; // Second hour
+                else if (hours === 3) charge += 50; // Third hour
+                else if (hours === 4) charge += 50; // Fourth hour
+            }
+            return charge;
+        }
+    </script>
+
+</body>
+</html>
+
+
